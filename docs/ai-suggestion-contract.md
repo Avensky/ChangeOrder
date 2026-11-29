@@ -68,4 +68,4 @@ Label it clearly as a suggestion. Show the scope flag, the cost range and best e
 
 ## Database
 
-`backend/db/migrations/0003_ai_suggestion_v2.sql` adds the range, prompt version, response, rating, who and when. It is **not yet run on the shared Supabase project**; Bona runs it. The SQLite tests use the models, so they work now.
+`backend/db/migrations/0003_ai_suggestion_v2.sql` adds the range, prompt version, response, rating, who and when. It was run on the shared Supabase project on Nov 29. The SQLite tests use the models, so they work now.
