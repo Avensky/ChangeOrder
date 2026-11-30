@@ -18,7 +18,7 @@ When a change order is reported, the AI reads it next to the job's original prop
 
 A token is a piece of a word. Models are billed per token read (input) and per token written (output).
 
-Nothing below is measured yet, because Tad's documents have not arrived. Page counts are converted at **700 tokens per page**, a rule of thumb (about 500 words a page, about 0.75 words per token).
+**Measured on Nov 30, 2026** with Nova Pro on six real cases, three runs each: about **1,580 input** and **190 output** tokens per run, using the original proposal's scope section and two examples, with no knowledge base. At 1.5 runs per change order that is about $0.003 per change order (1,580 × 1.5 × $0.80 ÷ 1M + 190 × 1.5 × $3.20 ÷ 1M). The table below is the earlier estimate, which assumed longer inputs and a knowledge base; it was not measured. Page counts are converted at **700 tokens per page**, a rule of thumb (about 500 words a page, about 0.75 words per token).
 
 | Part of one AI run | Low | Expected | High |
 | --- | ---: | ---: | ---: |
@@ -157,7 +157,7 @@ We start with the minimum tier and add data as needed.
 
 ## Not verified
 
-- Every token count in section 2. They are assumptions until we have Tad's documents.
+- The token counts in the section 2 table. The measured counts above it cover only a run without a knowledge base.
 - The Nov 4 price figures. They do not match any text model on the pricing page.
 - Whether Claude's reasoning is billed as output tokens.
 - Whether knowledge-base index storage is rounded up to a whole GB.

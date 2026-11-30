@@ -21,10 +21,10 @@ If a dependency is not merged yet, code against the contract or a stub and say s
 
 Status on Nov 30:
 
-- Done: B8.
+- Done: B8 and B10.
 - Merged: J6, B9, J7, U7, and the B11 and B12 decisions.
 - Open for review: J8 (#41), J9 (#44), J10 (#43, with the repository fields in #47) and J11's preparation (#45).
-- Not done: the evaluation on real records (B10).
+- B10 result: the scope calls matched the billed changes, but the prices are not reliable yet (`docs/ai-poc-results.md`).
 
 **Hosting is on hold (decided Nov 23).** Bona will not create the Render account until the next meeting with Con, to ask the partners to pay for it. The decision is made and merged (`docs/hosting.md`), but J11, U11 and A2 cannot finish this week. Until then the demo runs from the local network, and the Supabase database stays live on its Free plan, which Bona keeps active and checks before any demo. Everything else in this plan is unaffected.
 
@@ -72,6 +72,7 @@ Order of the main chains:
 - **Done when:** `docs/ai-poc-results.md` reports counts, ranges and costs only, with the limits stated: three held-out cases, all billed at the approved lump sum, no labor and materials breakdown and only partial approval evidence, so this shows judgment and not accuracy.
 - **May edit:** `docs/ai-poc-results.md` (new), `docs/ai-cost-brief.md`.
 - **Spec:** AI cost estimation.
+- **Status (Nov 30):** done, pending Bona's review of the rewritten cases. Both models were run on the three held-out change orders and three contract revisions. Results are counts, ratios and costs in `docs/ai-poc-results.md`, and the cost brief has the measured token counts.
 
 ## B11 Photo storage decision
 
@@ -108,7 +109,7 @@ Order of the main chains:
 - **Done when:** The app run works start to finish with Nova Pro, and the report gives the test counts, costs and limits.
 - **May edit:** `docs/ai-poc-results.md` (shared with B10). Test scripts and raw results stay outside the repository for now.
 - **Spec:** AI cost estimation.
-- **Status (Nov 29):** the invented-case comparison is done: 8 cases, 3 runs each, once locally and once in a US sandbox. Of the scope calls with a known answer, Nova Pro got 42 of 42 right and Nova 2 Lite 36 of 42. Nova Pro is the default. Both models gave prices that changed between runs and priced some work they judged already in scope. This shows behavior on a small invented set, not pricing accuracy. The app run with Nova Pro worked from start to finish, and the findings are in `docs/ai-poc-results.md`. B10 adds the results on real records to the same file.
+- **Status (Nov 29):** the invented-case comparison is done: 8 cases, 3 runs each, once locally and once in a US sandbox. Of the scope calls with a known answer, Nova Pro got 42 of 42 right and Nova 2 Lite 36 of 42. Nova Pro is the default. Both models gave prices that changed between runs and priced some work they judged already in scope. This shows behavior on a small invented set, not pricing accuracy. The app run with Nova Pro worked from start to finish, and the findings, including the B10 results, are in `docs/ai-poc-results.md`.
 
 ---
 
