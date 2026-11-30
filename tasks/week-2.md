@@ -81,7 +81,7 @@ Order of the main chains:
 - **Done when:** The decision and its reason are in `docs/photo-storage.md`, the bucket exists and is private, and any migration is merged.
 - **May edit:** `docs/photo-storage.md` (new), `backend/db/` if a migration is needed.
 - **Spec:** Data model and storage; API and security (private evidence).
-- **Status (Nov 23):** the decision is merged (`docs/photo-storage.md`). Creating the private bucket and sharing the secret key with Jalen are Bona's manual steps and are still to do.
+- **Status (Nov 23):** the decision is merged (`docs/photo-storage.md`). The private `change-photos` bucket was created on Nov 30 (10 MB limit, image types only, no access policies). Sharing the secret key with Jalen privately is still Bona's step.
 
 ## B12 Hosting decision
 
