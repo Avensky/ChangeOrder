@@ -107,7 +107,7 @@ Order of the main chains:
 - **Done when:** The app run works start to finish with Nova Pro, and the report gives the test counts, costs and limits.
 - **May edit:** `docs/ai-poc-results.md` (shared with B10). Test scripts and raw results stay outside the repository for now.
 - **Spec:** AI cost estimation.
-- **Status (Nov 29):** the invented-case comparison is done: 8 cases, 3 runs each, once locally and once in a US sandbox. Of the scope calls with a known answer, Nova Pro got 42 of 42 right and Nova 2 Lite 36 of 42. Nova Pro is the default. Both models gave prices that changed between runs and priced some work they judged already in scope. This shows behavior on a small invented set, not pricing accuracy. The app run and the report are still to do.
+- **Status (Nov 29):** the invented-case comparison is done: 8 cases, 3 runs each, once locally and once in a US sandbox. Of the scope calls with a known answer, Nova Pro got 42 of 42 right and Nova 2 Lite 36 of 42. Nova Pro is the default. Both models gave prices that changed between runs and priced some work they judged already in scope. This shows behavior on a small invented set, not pricing accuracy. The app run with Nova Pro worked from start to finish, and the findings are in `docs/ai-poc-results.md`. B10 adds the results on real records to the same file.
 
 ---
 
@@ -127,7 +127,7 @@ Order of the main chains:
 - **Done when:** An estimator can request, read and rate a suggestion through the API, other roles get a 403, no photo reaches the AI call, and tests cover it.
 - **May edit:** `backend/api/`, `backend/schemas/`, `backend/services/`, `backend/tests/`, `docs/openapi.json`.
 - **Spec:** AI cost estimation; API and security.
-- **Status (Nov 29):** merged (#42). A live suggestion has not yet been run through the app; that is part of B14.
+- **Status (Nov 29):** merged (#42). A live suggestion was run through the app with Nova Pro on Nov 29, as part of B14.
 
 ## J8 GC link token exchange, expiry and revocation
 
