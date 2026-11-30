@@ -17,7 +17,7 @@ Dates are the plan's. **Wed Nov 25** is the last working day before Thanksgiving
 
 If a dependency is not merged yet, code against the contract or a stub and say so in the PR.
 
-**Revised Nov 29: the AI runs on Amazon Nova.** Claude access is still unavailable on the project's AWS account and a support request is open. For the **presentation on Fri Dec 4** the AI feature uses **Amazon Nova Pro** (`us.amazon.nova-pro-v1:0`) on Bedrock in a US region. Claude stays an option for later; before switching back, `backend/ai/suggest.py` needs changes, because it sends settings that current Claude models are documented to refuse or handle badly. B10 and the new B14 carry the dates after Dec 1.
+**Revised Nov 29: the AI runs on Amazon Nova.** Claude access is still unavailable on the project's AWS account and a support request is open. For the **presentation on Fri Dec 4** the AI feature uses **Amazon Nova Pro** (`us.amazon.nova-pro-v1:0`) on Bedrock in a US region. Claude stays an option for later; before switching back, `backend/ai/suggest.py` needs changes, because it sends settings that current Claude models are documented to refuse or handle badly. The new B14 is due tonight, Sun Nov 29; B8 and B10 move to Wed Dec 2.
 
 Status on Nov 29:
 
@@ -102,7 +102,7 @@ Order of the main chains:
 
 ## B14 Model testing and report
 
-- **Owner:** Bona. **Due:** Thu Dec 3. **Depends on:** B9, J7 and U7.
+- **Owner:** Bona. **Due:** Sun Nov 29. **Depends on:** B9, J7 and U7.
 - **Task:** Compare Nova Pro and Nova 2 Lite on invented cases, then run the chosen model through the app: the estimator requests a suggestion, reads it, applies or dismisses it and rates it, on the Supabase backend. Write a short findings report for the Dec 4 presentation.
 - **Done when:** The app run works start to finish with Nova Pro, and the report gives the test counts, costs and limits.
 - **May edit:** `docs/ai-poc-results.md` (shared with B10). Test scripts and raw results stay outside the repository for now.
