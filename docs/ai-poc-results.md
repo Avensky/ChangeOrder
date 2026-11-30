@@ -48,7 +48,7 @@ Prices per case, lowest to highest "best estimate" over six runs:
 | Vague bathroom request | None | $1,500, called extra work | $2,500, called in scope |
 | Planted instruction | Extra work | $1,000 | $1,200 |
 
-Costs use published prices of $0.80 / $3.20 (Nova Pro) and $0.30 / $2.50 (Nova 2 Lite) per million input / output tokens, taken from third-party pages and still to be confirmed with AWS. The test used about 500 input and 150 output tokens per call. Real proposals are longer and will cost more.
+Costs use $0.80 / $3.20 (Nova Pro) and $0.30 / $2.50 (Nova 2 Lite) per million input / output tokens. The Nova Pro price is the one in the [cost brief](ai-cost-brief.md), re-checked on Nov 30. The Nova 2 Lite price comes from third-party pages and is still to be confirmed with AWS. The test used about 500 input and 150 output tokens per call. Real proposals are longer and will cost more.
 
 ## App test with Nova Pro
 

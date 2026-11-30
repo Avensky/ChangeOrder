@@ -1,5 +1,7 @@
 # AI cost brief (task B4)
 
+**Update, Nov 30, 2026.** The Dec 4 demo uses Amazon Nova Pro, because Claude is not available on the project's AWS account. Its price is in the table in section 4. The recommendation and monthly totals below still assume Claude Sonnet 5.5.
+
 For Con, to judge feasibility. Prepared for Bona. All prices were read on **Nov 11, 2026** from the AWS pages listed under [Sources](#sources), are in US dollars before tax, and are pay-as-you-go ("on-demand") rates for US regions.
 
 **Bottom line.** With the recommended model, the AI costs about **4 cents per change order**. Starting with 1 GB of data, expect about **$7 to $50 a month** for 50 to 1,000 change orders. Each extra GB of data adds about $5 a month. The worst case modeled here is **under $400 a month**. AWS credits pay up to $100 until they expire around Apr 13, 2027, about 5 months away, and Cohyric pays after that; see [Who pays](#who-pays).
@@ -176,4 +178,4 @@ Sources 1 to 7 read Nov 11, 2026. Source 8 read Nov 13, 2026.
 7. Knowledge base vector stores: https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-setup.html
 8. AWS Promotional Credit terms (last updated Sep 24, 2026): https://aws.amazon.com/awscredits/
 
-How the prices were read: the pricing pages fill in their Amazon, Anthropic, S3 and OpenSearch tables in the browser from AWS's own price files (under `https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/`). I downloaded the pages and those files and matched them up for US East (N. Virginia), and for US West (Oregon) on the Bedrock page. Both regions gave the same model prices. On Nov 13, 2026 Bona compared the three model rows in section 4 (Claude Haiku 5.5, Amazon Nova Pro, Claude Sonnet 5.5) with the pricing page in a browser, and all three matched.
+How the prices were read: the pricing pages fill in their Amazon, Anthropic, S3 and OpenSearch tables in the browser from AWS's own price files (under `https://b0.p.awsstatic.com/pricing/2.0/meteredUnitMaps/`). I downloaded the pages and those files and matched them up for US East (N. Virginia), and for US West (Oregon) on the Bedrock page. Both regions gave the same model prices. On Nov 13, 2026 Bona compared the three model rows in section 4 (Claude Haiku 5.5, Amazon Nova Pro, Claude Sonnet 5.5) with the pricing page in a browser, and all three matched. On Nov 30, 2026 Bona re-checked the prices, and they still matched.

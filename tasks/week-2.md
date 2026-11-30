@@ -17,13 +17,14 @@ Dates are the plan's. **Wed Nov 25** is the last working day before Thanksgiving
 
 If a dependency is not merged yet, code against the contract or a stub and say so in the PR.
 
-**Revised Nov 29: the AI runs on Amazon Nova.** Claude access is still unavailable on the project's AWS account and a support request is open. For the **presentation on Fri Dec 4** the AI feature uses **Amazon Nova Pro** (`us.amazon.nova-pro-v1:0`) on Bedrock in a US region. Claude stays an option for later; before switching back, `backend/ai/suggest.py` needs changes, because it sends settings that current Claude models are documented to refuse or handle badly. B8 and the new B14 are due Sun Nov 29. B10 is due Wed Dec 2 and starts on Nov 29 if B8 is done.
+**Revised Nov 29: the AI runs on Amazon Nova.** Claude access is still unavailable on the project's AWS account and a support request is open. For the **presentation on Fri Dec 4** the AI feature uses **Amazon Nova Pro** (`us.amazon.nova-pro-v1:0`) on Bedrock in a US region. Claude stays an option for later; before switching back, `backend/ai/suggest.py` needs changes, because it sends settings that current Claude models are documented to refuse or handle badly. B8 and the new B14 are due Sun Nov 29. B10 is due Wed Dec 2.
 
-Status on Nov 29:
+Status on Nov 30:
 
+- Done: B8.
 - Merged: J6, B9, J7, U7, and the B11 and B12 decisions.
 - Open for review: J8 (#41), J9 (#44), J10 (#43, with the repository fields in #47) and J11's preparation (#45).
-- Not done: Tad's data is not yet in the private bucket, so B8 and B10 are open.
+- Not done: the evaluation on real records (B10).
 
 **Hosting is on hold (decided Nov 23).** Bona will not create the Render account until the next meeting with Con, to ask the partners to pay for it. The decision is made and merged (`docs/hosting.md`), but J11, U11 and A2 cannot finish this week. Until then the demo runs from the local network, and the Supabase database stays live on its Free plan, which Bona keeps active and checks before any demo. Everything else in this plan is unaffected.
 
@@ -52,7 +53,7 @@ Order of the main chains:
 - **Done when:** The data is in the bucket and nowhere in the repo, model access works from a test call, the budget alert exists, the new documents are in the bucket, and the split is written down without any content from the documents.
 - **May edit:** `docs/ai-cost-brief.md`. Everything else for this task is outside the repository.
 - **Spec:** AI cost estimation.
-- **Status (Nov 29):** model access works for both Nova models and the budget alert exists. Uploading the data and writing down the held-out split are still to do.
+- **Status (Nov 30):** done. The documents, including the Nov 18 ones, are in the private bucket and not in the repository, model access works for both Nova models and the budget alert exists. The split (three held out, two as examples) was drawn at random before any run on these records and is stored with the data. Bona re-checked the prices in the cost brief on Nov 30.
 
 ## B9 Suggestion worker
 
@@ -66,7 +67,7 @@ Order of the main chains:
 
 ## B10 Evaluation on held-out change orders
 
-- **Owner:** Bona. **Due:** Wed Dec 2 (was Wed Nov 25); start tonight, Nov 29, if B8 is done. **Depends on:** B8's data and split.
+- **Owner:** Bona. **Due:** Wed Dec 2 (was Wed Nov 25). **Depends on:** B8's data and split (done).
 - **Task:** Run B9 on the three held-out change orders. Compare the scope flag with the reason each change was needed, and the cost range with the billed amount. Try both Nova Pro and Nova 2 Lite and note the cost per run (revised Nov 29 from Sonnet 5.5 and Haiku 5.5). Run each case three times, since prices changed between runs in testing. Add the contract revisions as extra cases of a scope change and its price, kept apart from the held-out set. Do not use approval dates as ground truth; they are partial. Replace the cost brief's assumed token counts with measured ones.
 - **Done when:** `docs/ai-poc-results.md` reports counts, ranges and costs only, with the limits stated: three held-out cases, all billed at the approved lump sum, no labor and materials breakdown and only partial approval evidence, so this shows judgment and not accuracy.
 - **May edit:** `docs/ai-poc-results.md` (new), `docs/ai-cost-brief.md`.
