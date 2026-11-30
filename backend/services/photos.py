@@ -177,10 +177,21 @@ def photo_links(keys: list[str], company_id: int | None) -> list[dict]:
         "object/sign/" + quote(settings["bucket"], safe=""),
         json={"expiresIn": settings["ttl_seconds"], "paths": mine},
     )
+    # A reply that is not the expected list is a storage failure (502), never a
+    # crash: the route then returns the change without links.
+    try:
+        items = response.json()
+    except ValueError:
+        raise HTTPException(502, STORAGE_DOWN) from None
+    if not isinstance(items, list):
+        raise HTTPException(502, STORAGE_DOWN)
     signed = {}
-    for item in response.json():
-        if item.get("signedURL") and not item.get("error"):
-            signed[item.get("path")] = settings["supabase_url"] + "/storage/v1" + item["signedURL"]
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        url = item.get("signedURL")
+        if isinstance(url, str) and url and not item.get("error"):
+            signed[item.get("path")] = settings["supabase_url"] + "/storage/v1" + url
     return [
         {"key": key, "url": signed[key], "expires_at": expires_at}
         for key in mine

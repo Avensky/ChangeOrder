@@ -162,6 +162,26 @@ class PhotoStorageTests(unittest.TestCase):
         )
         self.assertEqual(fresh.status_code, 502)
 
+    def test_an_unexpected_signing_reply_still_returns_the_saved_change(self):
+        real = self.storage.handler
+        replies = iter([
+            httpx.Response(200, text="not json"),
+            httpx.Response(200, json={"error": "something else"}),
+            httpx.Response(500),
+        ])
+
+        def odd(request):
+            if "/object/sign/" in request.url.path:
+                return next(replies)
+            return real(request)
+
+        self.storage.handler = odd
+        for _ in range(3):
+            created = self.submit("field")
+            self.assertEqual(created.status_code, 201, created.text)
+            self.assertEqual(created.json()["photos"], [])
+        self.assertEqual(len(self.changes()[0]), 3)
+
     def test_a_field_user_gets_no_links_for_someone_elses_change(self):
         change = self.submit("field").json()
         with Session(self.engine) as s:
