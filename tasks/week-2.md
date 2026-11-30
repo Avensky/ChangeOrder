@@ -1,4 +1,4 @@
-# Week 2 tasks (Nov 23 to Dec 1, 2026)
+# Week 2 tasks (Nov 23 to Dec 4, 2026)
 
 Goal: reach the spec's Phase 2 gate. The estimator sees an AI scope-and-cost suggestion on sample change orders from Tad's data and rates it. In the same stretch, move the demo from "works on the club's Wi-Fi" toward something a partner can open from anywhere: ready to host over HTTPS, photos kept private, and a GC link whose token does not stay in the address bar.
 
@@ -17,11 +17,19 @@ Dates are the plan's. **Wed Nov 25** is the last working day before Thanksgiving
 
 If a dependency is not merged yet, code against the contract or a stub and say so in the PR.
 
+**Revised Nov 29: the AI runs on Amazon Nova.** Claude access is still unavailable on the project's AWS account and a support request is open. For the **presentation on Fri Dec 4** the AI feature uses **Amazon Nova Pro** (`us.amazon.nova-pro-v1:0`) on Bedrock in a US region. Claude stays an option for later; before switching back, `backend/ai/suggest.py` needs changes, because it sends settings that current Claude models are documented to refuse or handle badly. B10 and the new B14 carry the dates after Dec 1.
+
+Status on Nov 29:
+
+- Merged: J6, B9, J7, U7, and the B11 and B12 decisions.
+- Open for review: J8 (#41), J9 (#44), J10 (#43, with the repository fields in #47) and J11's preparation (#45).
+- Not done: Tad's data is not yet in the private bucket, so B8 and B10 are open.
+
 **Hosting is on hold (decided Nov 23).** Bona will not create the Render account until the next meeting with Con, to ask the partners to pay for it. The decision is made and merged (`docs/hosting.md`), but J11, U11 and A2 cannot finish this week. Until then the demo runs from the local network, and the Supabase database stays live on its Free plan, which Bona keeps active and checks before any demo. Everything else in this plan is unaffected.
 
 Order of the main chains:
 
-- AI: B8 (data and AWS), then B9 (suggestion worker), then J7 (suggestion routes) and U7 (suggestion panel), then B10 (evaluation).
+- AI: B8 (data and AWS), then B9 (suggestion worker), then J7 (suggestion routes) and U7 (suggestion panel), then B14 (model testing) and B10 (evaluation).
 - GC link: J8 (token exchange), then U8 (GC page).
 - Photos: B11 (decision), then J9 (private storage), then U9 (show photos).
 - Hosting (on hold until after the meeting with Con): B12 (decision, done), then J11 (API) and U11 (web build), then A2.
@@ -29,6 +37,7 @@ Order of the main chains:
 ## Rules for this week
 
 - **Tad's data never enters the repository.** Not the files, excerpts, names or amounts, and not in PRs, issues or chat summaries. It lives in a private location outside the repo and stays on US servers. Results are reported as ranges and counts only. Anything about the NDA goes to Bona.
+- **Test sandboxes get invented cases only.** Tad's data is sent only to Amazon Bedrock through a US inference profile, never to a test sandbox or another service.
 - **Keys and secrets** live in each person's local `.env` and in the host's secret settings. The Supabase service-role key and AWS credentials are backend-only and are never put in a variable that starts with `EXPO_PUBLIC_`.
 - **AI is advisory.** It suggests scope and cost with a reason and a confidence; the estimator decides. It never approves anything and it does not receive photos.
 - **The fast-track rule is not yet confirmed by Con.** Do not change it. It is on the agenda for the next meeting. Tad's approval dates show work being requested before a change order was sent, which is evidence for the rule, not confirmation of it.
@@ -38,11 +47,12 @@ Order of the main chains:
 
 ## B8 Data and AWS setup for the AI
 
-- **Owner:** Bona. **Due:** Mon Nov 23. **Depends on:** nothing.
-- **Task:** Put Tad's proposals, change orders and invoices in a private US-only S3 bucket, outside the repository. Include the new documents from his Nov 18 reply (revised proposals for three projects, the email that serves as one project's change order, and a GC schedule of values); they are attachments in Bona's SDSU inbox and are not yet in the shared folder. Confirm Amazon Bedrock model access for Claude Sonnet 5.5 and Claude Haiku 5.5 in a US region, and set an AWS budget alert for the $100 credit. Choose the held-out set: Con advised holding back 3 to 4 records to validate accuracy, so with five change orders, hold back three and use two as examples. Fix the split before the worker runs and do not change it after seeing results, because Tad may send more records. Re-check the Bedrock prices in the cost brief and note the date.
+- **Owner:** Bona. **Due:** Wed Dec 2 (was Mon Nov 23). **Depends on:** nothing.
+- **Task:** Put Tad's proposals, change orders and invoices in a private US-only S3 bucket, outside the repository. Include the new documents from his Nov 18 reply (revised proposals for three projects, the email that serves as one project's change order, and a GC schedule of values); they are attachments in Bona's SDSU inbox and are not yet in the shared folder. Confirm Amazon Bedrock model access for Amazon Nova Pro and Nova 2 Lite in a US region (revised Nov 29 from Claude Sonnet 5.5 and Haiku 5.5), and set an AWS budget alert for the $100 credit. Choose the held-out set: Con advised holding back 3 to 4 records to validate accuracy, so with five change orders, hold back three and use two as examples. Fix the split before the worker runs and do not change it after seeing results, because Tad may send more records. Re-check the Bedrock prices in the cost brief and note the date.
 - **Done when:** The data is in the bucket and nowhere in the repo, model access works from a test call, the budget alert exists, the new documents are in the bucket, and the split is written down without any content from the documents.
 - **May edit:** `docs/ai-cost-brief.md`. Everything else for this task is outside the repository.
 - **Spec:** AI cost estimation.
+- **Status (Nov 29):** model access works for both Nova models and the budget alert exists. Uploading the data and writing down the held-out split are still to do.
 
 ## B9 Suggestion worker
 
@@ -52,11 +62,12 @@ Order of the main chains:
 - **May edit:** `backend/ai/`, `backend/db/models.py`, `backend/db/migrations/` (new), `backend/db/repository.py`.
 - **Spec:** AI cost estimation; Data model and storage.
 - **Note:** only Bona's agents change the models and migrations. Tell Jalen the new fields and the function signatures by Mon Nov 23 so J7 can start.
+- **Status (Nov 29):** merged. The held-out suggestions in the "done when" line are produced as part of B10.
 
 ## B10 Evaluation on held-out change orders
 
-- **Owner:** Bona. **Due:** Wed Nov 25. **Depends on:** B9.
-- **Task:** Run B9 on the three held-out change orders. Compare the scope flag with the reason each change was needed, and the cost range with the billed amount. Try both Sonnet 5.5 and Haiku 5.5 and note the cost per run. Add the contract revisions as extra cases of a scope change and its price, kept apart from the held-out set. Do not use approval dates as ground truth; they are partial. Replace the cost brief's assumed token counts with measured ones.
+- **Owner:** Bona. **Due:** Wed Dec 2 (was Wed Nov 25). **Depends on:** B8's data and split.
+- **Task:** Run B9 on the three held-out change orders. Compare the scope flag with the reason each change was needed, and the cost range with the billed amount. Try both Nova Pro and Nova 2 Lite and note the cost per run (revised Nov 29 from Sonnet 5.5 and Haiku 5.5). Run each case three times, since prices changed between runs in testing. Add the contract revisions as extra cases of a scope change and its price, kept apart from the held-out set. Do not use approval dates as ground truth; they are partial. Replace the cost brief's assumed token counts with measured ones.
 - **Done when:** `docs/ai-poc-results.md` reports counts, ranges and costs only, with the limits stated: three held-out cases, all billed at the approved lump sum, no labor and materials breakdown and only partial approval evidence, so this shows judgment and not accuracy.
 - **May edit:** `docs/ai-poc-results.md` (new), `docs/ai-cost-brief.md`.
 - **Spec:** AI cost estimation.
@@ -89,6 +100,17 @@ Order of the main chains:
 
 ---
 
+## B14 Model testing and report
+
+- **Owner:** Bona. **Due:** Thu Dec 3. **Depends on:** B9, J7 and U7.
+- **Task:** Compare Nova Pro and Nova 2 Lite on invented cases, then run the chosen model through the app: the estimator requests a suggestion, reads it, applies or dismisses it and rates it, on the Supabase backend. Write a short findings report for the Dec 4 presentation.
+- **Done when:** The app run works start to finish with Nova Pro, and the report gives the test counts, costs and limits.
+- **May edit:** `docs/ai-poc-results.md` (shared with B10). Test scripts and raw results stay outside the repository for now.
+- **Spec:** AI cost estimation.
+- **Status (Nov 29):** the invented-case comparison is done: 8 cases, 3 runs each, once locally and once in a US sandbox. Of the scope calls with a known answer, Nova Pro got 42 of 42 right and Nova 2 Lite 36 of 42. Nova Pro is the default. Both models gave prices that changed between runs and priced some work they judged already in scope. This shows behavior on a small invented set, not pricing accuracy. The app run and the report are still to do.
+
+---
+
 ## J6 Clock tolerance for token checks
 
 - **Owner:** Jalen. **Due:** Mon Nov 23. **Depends on:** nothing.
@@ -96,6 +118,7 @@ Order of the main chains:
 - **Done when:** The change is merged, the full workflow passes, and a token issued a few seconds in the future is accepted while one far in the future is not.
 - **May edit:** `backend/core/auth.py`, `backend/tests/`.
 - **Spec:** API and security.
+- **Status (Nov 29):** merged.
 
 ## J7 Suggestion routes
 
@@ -104,6 +127,7 @@ Order of the main chains:
 - **Done when:** An estimator can request, read and rate a suggestion through the API, other roles get a 403, no photo reaches the AI call, and tests cover it.
 - **May edit:** `backend/api/`, `backend/schemas/`, `backend/services/`, `backend/tests/`, `docs/openapi.json`.
 - **Spec:** AI cost estimation; API and security.
+- **Status (Nov 29):** merged (#42). A live suggestion has not yet been run through the app; that is part of B14.
 
 ## J8 GC link token exchange, expiry and revocation
 
@@ -112,6 +136,7 @@ Order of the main chains:
 - **Done when:** The page works from the new session, an expired or revoked link is refused, a repeated decision is recorded once, and tests cover each case.
 - **May edit:** `backend/api/`, `backend/schemas/`, `backend/services/`, `backend/tests/`, `docs/openapi.json`.
 - **Spec:** Notifications and GC approval; API and security.
+- **Status (Nov 29):** open (#41). Needs `main` merged into it.
 
 ## J9 Private photo storage
 
@@ -120,6 +145,7 @@ Order of the main chains:
 - **Done when:** A photo uploaded by a field user shows for the estimator from any PC, a direct public URL is refused, and tests cover upload and access by role.
 - **May edit:** `backend/api/`, `backend/services/photos.py`, `backend/core/config.py`, `backend/tests/`, `docs/openapi.json`.
 - **Spec:** Data model and storage; API and security (private evidence).
+- **Status (Nov 29):** open (#44), with changes needed before merge.
 
 ## J10 Scope lists and notifications by role
 
@@ -128,6 +154,7 @@ Order of the main chains:
 - **Done when:** A field user sees only their own changes, notifications go to the right people, `admin-approve` is gone, and the GC link goes to the company's GC.
 - **May edit:** `backend/api/`, `backend/schemas/`, `backend/services/`, `backend/tests/`, `backend/core/config.py`, `docs/openapi.json`. A data change goes through Bona.
 - **Spec:** Notifications and GC approval; API and security.
+- **Status (Nov 29):** open (#43). Waits for the repository fields in #47.
 
 ## J11 Host the API
 
@@ -147,6 +174,7 @@ Order of the main chains:
 - **Done when:** An estimator requests a suggestion, reads it, applies or dismisses it, and rates it in the app.
 - **May edit:** `frontend/`.
 - **Spec:** AI cost estimation; Workflow and approval rules.
+- **Status (Nov 29):** merged (#46).
 
 ## U8 GC page wording and token exchange
 
