@@ -282,6 +282,12 @@ def _lock_change(change_id) -> ChangeEvent:
     return row
 
 
+def _gc_email() -> str | None:
+    """The company's GC contact: the same user send_to_gc picks by default."""
+    gcs = _users_with_roles("gc")
+    return gcs[0].email if gcs else None
+
+
 def _users_with_roles(*roles: str) -> list[User]:
     context = _ctx()
     return list(
@@ -414,6 +420,9 @@ def _build(events: list[ChangeEvent]) -> list[dict]:
             photo_keys=photos.get(event.id, []),
             project_id=projects[event.project_id].slug,
             submitted_by=_submitter_label(submitter),
+            # The submitter's user id, so a route can show a field user only their
+            # own changes (J10). Response models leave it out of the API.
+            submitted_by_user_id=event.submitted_by_id,
             author=submitter.name,
             created_at=_iso(event.created_at),
             amount=_dollars(revision.proposed_cost_cents) if revision else 0,
@@ -843,7 +852,7 @@ def authorize_to_proceed(change_id, actor_name="Office Manager", actor_user_id=N
         "Work authorized to proceed; the estimate and GC approval still follow",
     )
     context.session.flush()
-    return {"status": event.status}
+    return {"status": event.status, "gc_email": _gc_email()}
 
 
 def _issue_link(request: ApprovalRequest) -> str:
@@ -937,7 +946,7 @@ def send_to_gc(
         f"Approval requested for {_code(event.number)}",
     )
     session.flush()
-    return {"status": _legacy(event.status), "token": token}
+    return {"status": _legacy(event.status), "token": token, "gc_email": gc.email}
 
 
 # ------------------------------------------------------------ GC approval

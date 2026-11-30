@@ -213,7 +213,8 @@ class RepositoryTests(unittest.TestCase):
         urgent = self.submit("high")
         with repository.atomic(self.cid):
             self.assertEqual(
-                repository.authorize_to_proceed(urgent["id"]), {"status": "authorized_to_proceed"}
+                repository.authorize_to_proceed(urgent["id"]),
+                {"status": "authorized_to_proceed", "gc_email": "gc@example.com"}
             )
             self.assertEqual(repository.work_order("north-park")["revision"], 0)
             saved = repository.get_change(urgent["id"])
@@ -878,6 +879,34 @@ class RepositoryTests(unittest.TestCase):
         with self.assertRaises(repository.NotFound):
             with repository.atomic(self.other_id):
                 repository.list_suggestions(change["id"])
+
+    # J10: what the role-scoped routes read
+    def test_each_change_names_its_submitter_by_user_id(self):
+        change = self.submit()
+        with repository.atomic(self.cid):
+            field_ids = {u.id for u in repository._users_with_roles("field")}
+            listed = {c["id"]: c for c in repository.list_changes()}
+            one = repository.get_change(change["id"])
+        self.assertIn(change["submitted_by_user_id"], field_ids)
+        self.assertEqual(listed[change["id"]]["submitted_by_user_id"], change["submitted_by_user_id"])
+        self.assertEqual(one["submitted_by_user_id"], change["submitted_by_user_id"])
+
+    def test_sending_and_authorizing_return_the_companys_gc_email(self):
+        normal, urgent = self.submit(), self.submit(severity="high")
+        with repository.atomic(self.cid):
+            sent = repository.send_to_gc(normal["id"], "Scope", 10, 1)
+            authorized = repository.authorize_to_proceed(urgent["id"])
+        self.assertEqual(sent["gc_email"], "gc@example.com")
+        self.assertEqual(authorized["gc_email"], "gc@example.com")
+        # A GC contact without an email gives None, so the route can fall back.
+        with Session(self.engine) as s:
+            for user in s.exec(select(User).where(User.company_id == self.cid, User.role == "gc")):
+                user.email = None
+                s.add(user)
+            s.commit()
+        later = self.submit()
+        with repository.atomic(self.cid):
+            self.assertIsNone(repository.send_to_gc(later["id"], "Scope", 10, 1)["gc_email"])
 
     # notifications and history helpers
     def test_notify_and_add_event_write_rows(self):

@@ -10,6 +10,7 @@ import importlib.util
 import json
 import os
 import unittest
+import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
@@ -19,7 +20,7 @@ from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
-from db.models import ChangeEvent, Photo
+from db.models import ChangeEvent, Photo, User
 from services import photos
 # The module, not the class, so the auth tests are not collected twice here.
 from tests import test_auth_and_roles as base
@@ -137,6 +138,51 @@ class PhotoStorageTests(unittest.TestCase):
                 self.submit("field")
         self.assertEqual(self.storage.objects, {})
         self.assertIn("DELETE", [method for method, _ in self.storage.calls])
+
+    def test_a_signing_failure_still_returns_the_saved_change_without_photos(self):
+        real = self.storage.handler
+
+        def signing_down(request):
+            if "/object/sign/" in request.url.path:
+                raise httpx.ConnectError("storage unreachable")
+            return real(request)
+
+        self.storage.handler = signing_down
+        created = self.submit("field")
+        # Saved: 201 with no links, so the app does not resubmit a duplicate.
+        self.assertEqual(created.status_code, 201, created.text)
+        self.assertEqual(created.json()["photos"], [])
+        self.assertEqual(len(self.changes()[0]), 1)
+        listed = self.client.get("/api/v1/changes", headers=self.auth_header("estimator"))
+        self.assertEqual(listed.status_code, 200)
+        self.assertEqual(listed.json()[0]["photos"], [])
+        # The refresh route says plainly that storage is down.
+        fresh = self.client.get(
+            f"/api/v1/changes/{created.json()['id']}/photos", headers=self.auth_header("estimator")
+        )
+        self.assertEqual(fresh.status_code, 502)
+
+    def test_a_field_user_gets_no_links_for_someone_elses_change(self):
+        change = self.submit("field").json()
+        with Session(self.engine) as s:
+            s.add(User(company_id=1, role="field", name="Other Field", auth_user_id=self.uuids.setdefault("field2", uuid.uuid4())))
+            s.commit()
+        other = self.client.get(f"/api/v1/changes/{change['id']}/photos", headers=self.auth_header("field2"))
+        self.assertEqual(other.status_code, 404)
+        own = self.client.get(f"/api/v1/changes/{change['id']}/photos", headers=self.auth_header("field"))
+        self.assertEqual(own.status_code, 200)
+
+    def test_the_gc_session_routes_carry_photo_links(self):
+        change = self.submit("field").json()
+        self.assertEqual(self.review(change["id"]).status_code, 200)
+        exchanged = self.client.post(
+            "/api/v1/approval-session/exchange", json={"token": self.link_tokens[-1]}
+        )
+        self.assertEqual(exchanged.status_code, 200, exchanged.text)
+        self.assertEqual([l["key"] for l in exchanged.json()["change"]["photos"]], change["photo_keys"])
+        headers = {"Authorization": "Bearer " + exchanged.json()["session"]}
+        proposal = self.client.get("/api/v1/approval-session/proposal", headers=headers)
+        self.assertEqual([l["key"] for l in proposal.json()["photos"]], change["photo_keys"])
 
     # access by role
     def test_the_estimator_and_manager_see_the_field_users_photo(self):
