@@ -1,10 +1,10 @@
 """J10: lists, notifications and the GC email depend on who is signed in.
 
 Real signed tokens on the repository backend in memory, as in
-test_auth_and_roles.py. Two repository additions this needs from Bona are
-simulated by a thin wrapper (see WithJ10Fields) until they land in
-db/repository.py: submitted_by_user_id on each change dict, and gc_email in
-what send_to_gc and authorize_to_proceed return.
+test_auth_and_roles.py. The repository gives each change its
+submitted_by_user_id and returns the company GC's gc_email (#47); the
+fallback tests strip those with WithoutJ10Fields to check what the routes do
+when they are missing.
 """
 
 import os
@@ -12,39 +12,32 @@ import unittest
 import uuid
 from unittest.mock import patch
 
-from sqlmodel import Session, select
+from sqlmodel import Session
 
 from db import repository
-from db.models import ChangeEvent, User
+from db.models import User
 # The module, not the class, so the auth tests are not collected twice here.
 from tests import test_auth_and_roles as base
 
 
-class WithJ10Fields:
-    """The repository, plus the two fields J10 asks Bona to add."""
+class WithoutJ10Fields:
+    """The repository with submitted_by_user_id and gc_email removed."""
 
-    # Reads go through the open transaction's session: a second session on the
-    # one in-memory connection would roll that transaction back when it closes.
     def __getattr__(self, name):
         return getattr(repository, name)
 
-    def _session(self):
-        return repository._ctx().session
-
-    def _gc_email(self):
-        gc = self._session().exec(select(User).where(User.role == "gc")).first()
-        return gc.email if gc else None
-
     def list_changes(self, status=None):
-        changes = repository.list_changes(status)
-        owner = {str(e.id): e.submitted_by_id for e in self._session().exec(select(ChangeEvent))}
-        return [dict(c, submitted_by_user_id=owner[c["id"]]) for c in changes]
+        return [
+            {k: v for k, v in c.items() if k != "submitted_by_user_id"}
+            for c in repository.list_changes(status)
+        ]
 
     def send_to_gc(self, *args, **kwargs):
-        return dict(repository.send_to_gc(*args, **kwargs), gc_email=self._gc_email())
+        return {k: v for k, v in repository.send_to_gc(*args, **kwargs).items() if k != "gc_email"}
 
     def authorize_to_proceed(self, *args, **kwargs):
-        return dict(repository.authorize_to_proceed(*args, **kwargs), gc_email=self._gc_email())
+        result = repository.authorize_to_proceed(*args, **kwargs)
+        return {k: v for k, v in result.items() if k != "gc_email"}
 
 
 class RoleScopingTests(unittest.TestCase):
@@ -61,8 +54,6 @@ class RoleScopingTests(unittest.TestCase):
         with Session(self.engine) as s:
             s.add(User(company_id=1, role="field", name="Second Field", auth_user_id=self.uuids["field2"]))
             s.commit()
-        self.workflow = patch.object(self.routes, "workflow", WithJ10Fields())
-        self.workflow.start()
         self.sent = []
         self.mail = patch.object(
             self.routes.email, "send", side_effect=lambda to, subject, body: self.sent.append(to) or False
@@ -71,7 +62,6 @@ class RoleScopingTests(unittest.TestCase):
 
     def tearDown(self):
         self.mail.stop()
-        self.workflow.stop()
         base.AuthAndRoleTests.tearDown(self)
 
     def listed(self, who):
@@ -96,7 +86,7 @@ class RoleScopingTests(unittest.TestCase):
 
     def test_the_list_fails_closed_without_the_submitter_id(self):
         self.submit("field")
-        with patch.object(self.routes, "workflow", repository):
+        with patch.object(self.routes, "workflow", WithoutJ10Fields()):
             self.assertEqual(self.listed("field"), [])
             self.assertEqual(len(self.listed("estimator")), 1)
 
@@ -138,9 +128,20 @@ class RoleScopingTests(unittest.TestCase):
 
     def test_gc_email_is_only_the_fallback(self):
         change = self.submit("field").json()
-        with patch.object(self.routes, "workflow", repository), patch.dict(
+        with patch.object(self.routes, "workflow", WithoutJ10Fields()), patch.dict(
             os.environ, {"GC_EMAIL": "fallback@example.com"}
         ):
+            self.assertEqual(self.review(change["id"]).status_code, 200)
+        self.assertEqual(self.sent, ["fallback@example.com"])
+
+    def test_a_gc_with_no_email_falls_back_to_gc_email(self):
+        with Session(self.engine) as s:
+            gc = s.get(User, self.ids["Gina GC"])
+            gc.email = None
+            s.add(gc)
+            s.commit()
+        change = self.submit("field").json()
+        with patch.dict(os.environ, {"GC_EMAIL": "fallback@example.com"}):
             self.assertEqual(self.review(change["id"]).status_code, 200)
         self.assertEqual(self.sent, ["fallback@example.com"])
 
