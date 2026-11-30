@@ -145,6 +145,17 @@ class GcSessionTests(unittest.TestCase):
         work_order = self.client.get("/api/v1/projects/north-park/work-order").json()
         self.assertEqual(work_order["revision"], 1)
 
+    def test_a_replayed_key_is_refused_once_the_link_is_no_longer_live(self):
+        headers = self.session()
+        self.assertEqual(self.decide(headers, key="press-0006").status_code, 200)
+        with Session(self.engine) as s:
+            link = s.exec(select(ApprovalLink)).one()
+            link.expires_at = utc_now() - timedelta(minutes=1)
+            s.add(link)
+            s.commit()
+        self.assertEqual(self.decide(headers, key="press-0006").status_code, 404)
+        self.assertEqual(self.decisions(), 1)
+
     def test_a_retry_after_the_key_is_forgotten_still_records_once(self):
         headers = self.session()
         self.assertEqual(self.decide(headers, "decline", key="press-0002").status_code, 200)
