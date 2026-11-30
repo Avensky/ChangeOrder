@@ -17,7 +17,7 @@ Dates are the plan's. **Wed Nov 25** is the last working day before Thanksgiving
 
 If a dependency is not merged yet, code against the contract or a stub and say so in the PR.
 
-**Revised Nov 29: the AI runs on Amazon Nova.** Claude access is still unavailable on the project's AWS account and a support request is open. For the **presentation on Fri Dec 4** the AI feature uses **Amazon Nova Pro** (`us.amazon.nova-pro-v1:0`) on Bedrock in a US region. Claude stays an option for later; before switching back, `backend/ai/suggest.py` needs changes, because it sends settings that current Claude models are documented to refuse or handle badly. The new B14 is due tonight, Sun Nov 29; B8 and B10 move to Wed Dec 2.
+**Revised Nov 29: the AI runs on Amazon Nova.** Claude access is still unavailable on the project's AWS account and a support request is open. For the **presentation on Fri Dec 4** the AI feature uses **Amazon Nova Pro** (`us.amazon.nova-pro-v1:0`) on Bedrock in a US region. Claude stays an option for later; before switching back, `backend/ai/suggest.py` needs changes, because it sends settings that current Claude models are documented to refuse or handle badly. B8 and the new B14 are due Sun Nov 29. B10 is due Wed Dec 2 and starts on Nov 29 if B8 is done.
 
 Status on Nov 29:
 
@@ -47,7 +47,7 @@ Order of the main chains:
 
 ## B8 Data and AWS setup for the AI
 
-- **Owner:** Bona. **Due:** Wed Dec 2 (was Mon Nov 23). **Depends on:** nothing.
+- **Owner:** Bona. **Due:** Sun Nov 29 (was Mon Nov 23). **Depends on:** nothing.
 - **Task:** Put Tad's proposals, change orders and invoices in a private US-only S3 bucket, outside the repository. Include the new documents from his Nov 18 reply (revised proposals for three projects, the email that serves as one project's change order, and a GC schedule of values); they are attachments in Bona's SDSU inbox and are not yet in the shared folder. Confirm Amazon Bedrock model access for Amazon Nova Pro and Nova 2 Lite in a US region (revised Nov 29 from Claude Sonnet 5.5 and Haiku 5.5), and set an AWS budget alert for the $100 credit. Choose the held-out set: Con advised holding back 3 to 4 records to validate accuracy, so with five change orders, hold back three and use two as examples. Fix the split before the worker runs and do not change it after seeing results, because Tad may send more records. Re-check the Bedrock prices in the cost brief and note the date.
 - **Done when:** The data is in the bucket and nowhere in the repo, model access works from a test call, the budget alert exists, the new documents are in the bucket, and the split is written down without any content from the documents.
 - **May edit:** `docs/ai-cost-brief.md`. Everything else for this task is outside the repository.
@@ -66,7 +66,7 @@ Order of the main chains:
 
 ## B10 Evaluation on held-out change orders
 
-- **Owner:** Bona. **Due:** Wed Dec 2 (was Wed Nov 25). **Depends on:** B8's data and split.
+- **Owner:** Bona. **Due:** Wed Dec 2 (was Wed Nov 25); start tonight, Nov 29, if B8 is done. **Depends on:** B8's data and split.
 - **Task:** Run B9 on the three held-out change orders. Compare the scope flag with the reason each change was needed, and the cost range with the billed amount. Try both Nova Pro and Nova 2 Lite and note the cost per run (revised Nov 29 from Sonnet 5.5 and Haiku 5.5). Run each case three times, since prices changed between runs in testing. Add the contract revisions as extra cases of a scope change and its price, kept apart from the held-out set. Do not use approval dates as ground truth; they are partial. Replace the cost brief's assumed token counts with measured ones.
 - **Done when:** `docs/ai-poc-results.md` reports counts, ranges and costs only, with the limits stated: three held-out cases, all billed at the approved lump sum, no labor and materials breakdown and only partial approval evidence, so this shows judgment and not accuracy.
 - **May edit:** `docs/ai-poc-results.md` (new), `docs/ai-cost-brief.md`.
