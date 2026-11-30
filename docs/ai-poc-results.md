@@ -72,7 +72,7 @@ Both models were run on records from the partner company, on Amazon Bedrock thro
 - **Held-out set:** 3 of 5 change orders, drawn at random before any model run on them. The other 2 were passed to the model as examples with their billed amounts.
 - **Contract revisions:** 3 extra cases, reported separately. A fourth revision was left out because no clear change in scope could be identified.
 - Each case was compared with the **original** proposal's scope section and run 3 times per model.
-- The change descriptions were rewritten as a field report would give them, with prices, hours and statements about the bid removed. An AI coding assistant did the rewriting, and nobody has reviewed it yet.
+- The change descriptions were rewritten as a field report would give them, with prices, hours and statements about the bid removed. An AI coding assistant did the rewriting. Bona reviewed the descriptions after the run and kept them unchanged; no estimator has reviewed them.
 - The billed amount is the amount before retention. For two revisions it is the difference between the revised and original contract totals.
 
 **Results** ("price ratio" is the model's best estimate divided by the billed amount; 1.0 is exact)

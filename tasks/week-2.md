@@ -72,7 +72,7 @@ Order of the main chains:
 - **Done when:** `docs/ai-poc-results.md` reports counts, ranges and costs only, with the limits stated: three held-out cases, all billed at the approved lump sum, no labor and materials breakdown and only partial approval evidence, so this shows judgment and not accuracy.
 - **May edit:** `docs/ai-poc-results.md` (new), `docs/ai-cost-brief.md`.
 - **Spec:** AI cost estimation.
-- **Status (Nov 30):** done, pending Bona's review of the rewritten cases. Both models were run on the three held-out change orders and three contract revisions. Results are counts, ratios and costs in `docs/ai-poc-results.md`, and the cost brief has the measured token counts.
+- **Status (Nov 30):** done. Bona reviewed the rewritten cases and kept them as run. Both models were run on the three held-out change orders and three contract revisions. Results are counts, ratios and costs in `docs/ai-poc-results.md`, and the cost brief has the measured token counts.
 
 ## B11 Photo storage decision
 
