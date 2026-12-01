@@ -11,7 +11,7 @@ All three were run on the shared Supabase project (PostgreSQL 17) on Nov 13, in 
 | `0000_drop_empty_october_tables.sql` | Drops the three October prototype tables (`change_orders`, `notifications`, `"user"`), and only when all three are there in their October shape and every one is empty. With no `change_orders` table it changes nothing. |
 | `0001_nov3_baseline.sql` | Brings a database to the Nov 3 schema: creates the seven tables in an empty database, or just records the baseline when they already exist. |
 | `0002_schema_v2.sql` | Moves the Nov 3 schema to schema v2, the one in `backend/db/models.py` (task B2). |
-| `0003_ai_suggestion_v2.sql` | Adds the cost range, prompt version and the estimator's response and rating to `ai_suggestion` (task B9, week 2). **Not yet run on the shared Supabase project.** Bona runs it. |
+| `0003_ai_suggestion_v2.sql` | Adds the cost range, prompt version and the estimator's response and rating to `ai_suggestion` (task B9, week 2). Run on the shared Supabase project on Nov 29. |
 
 Each file runs in one transaction and records itself in the `schema_migration` table. A file stops with an error, and changes nothing, when the database is not in the state it expects or when it was already applied.
 
