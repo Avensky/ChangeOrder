@@ -16,7 +16,7 @@ Task B5. Tracks the data requested from Tad (Zack Smith Plumbing) on Nov 5, 2026
 - Tad cannot provide a labor and materials breakdown, because his change orders are priced and billed as lump sums. He asked to see the new demo.
 - The Nov 13 follow-up is no longer needed for rows 1 and 2. The draft below is kept for reference only; edit it before any further request for the full tier (rows 3 to 8).
 
-**Bona updates the status column.** Rows 1 and 2 are `received` and rows 3 and 4 are `not expected`, on Bona's word and Tad's emails (Nov 18 and 19). Rows 5 to 8 stay "Bona to confirm": this page was written without access to Bona's email or to anything Tad has sent, so nothing here says whether those items have or have not arrived.
+**Bona updates the status column.** Rows 1 and 2 are `received` and rows 3 and 4 are `not expected`, on Bona's word and Tad's emails (Nov 18 and 19). Row 8 is `not expected`: Bona confirmed with Tad that there are no labor rates or standard prices to share. Rows 5 to 7 stay "Bona to confirm".
 
 ## Checklist of the Nov 5 request
 
@@ -31,7 +31,7 @@ Status values for Bona to use: `received`, `partial` (say what is missing), `not
 | 5 | Equipment, subcontractor quotes, permits, overhead, markup, tax | The rest of the cost breakdown, so a suggestion covers the whole price and not only labor and materials | Full | None recorded in the spec | Bona to confirm |
 | 6 | Foreman daily reports, only those tied to change orders | Field context for a change: what the crew saw and did on the day | Full | There are plenty, but they are not yet redacted, so Tad will share only the ones tied to change orders | Bona to confirm |
 | 7 | Supplier quotes | Real material prices behind an estimate | Full | None. Tad said these are easy to provide | Bona to confirm |
-| 8 | Redacted bid-sheet breakout of labor rates and expenses | Stands in for the full bid sheets, giving the rates and expenses behind a price | Full | Bid sheets may be proprietary, so Tad will try a redacted breakout instead of the sheets themselves | Bona to confirm |
+| 8 | Redacted bid-sheet breakout of labor rates and expenses | Stands in for the full bid sheets, giving the rates and expenses behind a price | Full | Bid sheets may be proprietary, so Tad will try a redacted breakout instead of the sheets themselves | `not expected` (Bona confirmed with Tad, by Nov 30: no labor rates or standard prices to share) |
 
 Notes on the table:
 
