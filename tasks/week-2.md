@@ -22,8 +22,7 @@ If a dependency is not merged yet, code against the contract or a stub and say s
 Status on Nov 30:
 
 - Done: B8 and B10.
-- Merged: J6, B9, J7, U7, and the B11 and B12 decisions.
-- Open for review: J8 (#41), J9 (#44), J10 (#43, with the repository fields in #47) and J11's preparation (#45).
+- Merged: J6, B9, J7, U7, J8, J9, J10 (with the repository fields in #47), J11's preparation, and the B11 and B12 decisions.
 - B10 result: the scope calls matched the billed changes, but the prices are not reliable yet (`docs/ai-poc-results.md`).
 
 **Hosting is on hold (decided Nov 23).** Bona will not create the Render account until the next meeting with Con, to ask the partners to pay for it. The decision is made and merged (`docs/hosting.md`), but J11, U11 and A2 cannot finish this week. Until then the demo runs from the local network, and the Supabase database stays live on its Free plan, which Bona keeps active and checks before any demo. Everything else in this plan is unaffected.
@@ -138,7 +137,7 @@ Order of the main chains:
 - **Done when:** The page works from the new session, an expired or revoked link is refused, a repeated decision is recorded once, and tests cover each case.
 - **May edit:** `backend/api/`, `backend/schemas/`, `backend/services/`, `backend/tests/`, `docs/openapi.json`.
 - **Spec:** Notifications and GC approval; API and security.
-- **Status (Nov 29):** open (#41). Needs `main` merged into it.
+- **Status (Dec 1):** merged (#41). The GC page still uses the old routes until U8.
 
 ## J9 Private photo storage
 
@@ -147,7 +146,7 @@ Order of the main chains:
 - **Done when:** A photo uploaded by a field user shows for the estimator from any PC, a direct public URL is refused, and tests cover upload and access by role.
 - **May edit:** `backend/api/`, `backend/services/photos.py`, `backend/core/config.py`, `backend/tests/`, `docs/openapi.json`.
 - **Spec:** Data model and storage; API and security (private evidence).
-- **Status (Nov 29):** open (#44), with changes needed before merge.
+- **Status (Dec 1):** merged (#44). With no storage key set, photos stay on local disk.
 
 ## J10 Scope lists and notifications by role
 
@@ -156,7 +155,7 @@ Order of the main chains:
 - **Done when:** A field user sees only their own changes, notifications go to the right people, `admin-approve` is gone, and the GC link goes to the company's GC.
 - **May edit:** `backend/api/`, `backend/schemas/`, `backend/services/`, `backend/tests/`, `backend/core/config.py`, `docs/openapi.json`. A data change goes through Bona.
 - **Spec:** Notifications and GC approval; API and security.
-- **Status (Nov 29):** open (#43). Waits for the repository fields in #47.
+- **Status (Dec 1):** merged (#43), after #47.
 
 ## J11 Host the API
 
