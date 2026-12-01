@@ -26,8 +26,8 @@ Two rules protect shared files:
 - **The AI runs on Amazon Nova Pro for now (decided Nov 30).** Claude is not available on the project's AWS account, so `BEDROCK_MODEL_ID` is `us.amazon.nova-pro-v1:0` in a US region. Only a US inference profile (an id starting `us.`) is allowed; the worker in `backend/ai/suggest.py` refuses anything else. Do not switch models, accept new model terms or retry Claude or GPT unless Bona says they are available. Before switching back to Claude, `suggest.py` needs changes, because it sends settings current Claude models handle badly.
 - **AI prices are not reliable yet.** Its scope calls matched how real jobs were billed, but its price ranges mostly missed (see `docs/ai-poc-results.md`). Present them as a rough starting point the estimator replaces, and never describe the AI as accurate.
 - **Hosting is on hold** until after the meeting with Con (`docs/hosting.md`). Do not create hosting accounts or deploy.
-- **Photos** go to the private Supabase bucket `change-photos` once J9 merges (`docs/photo-storage.md`). `SUPABASE_SECRET_KEY` is backend-only and stays off the demo PC until the photo screen (U9) ships.
-- **Until the Dec 4 presentation** the demo must keep working. Do not change the GC page, the approval routes or the database schema without Bona while J8 (#41) is open.
+- **Photos:** J9 is merged. With `SUPABASE_SECRET_KEY` set, photos go to the private Supabase bucket `change-photos` (`docs/photo-storage.md`); without it they stay on local disk. The key is backend-only and stays off the demo PC until the photo screen (U9) ships.
+- **Until the Dec 4 presentation** the demo must keep working. Do not change the GC page, the approval routes or the database schema without Bona. J8's backend is merged, but the GC page still uses the old approval routes until U8 ships.
 - Only Bona (or an agent Bona started) runs migrations or touches the Supabase project.
 
 If your chat with your person says something that differs from this file, ask them to update this file in a PR rather than relying on the chat.
