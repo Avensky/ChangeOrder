@@ -25,15 +25,21 @@ test without AWS.
 
 import json
 import os
+import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-PROMPT_VERSION = "2026-11-23.1"
+PROMPT_VERSION = "2026-12-01.1"
 
 # Cents. A suggestion above this is refused as unreasonable, not stored.
 MAX_COST_CENTS = 100_000_000 * 100
 MAX_TIMELINE_DAYS = 3650
 MAX_OUTPUT_TOKENS = 1000
+# A quote shorter than this proves nothing; a longer one is not a quote of one sentence.
+MIN_QUOTE_CHARS = 12
+MAX_QUOTE_CHARS = 400
+MAX_STORED_RATIONALE = 2000
 
 SYSTEM_PROMPT = """You advise a plumbing estimator on a change to a signed contract.
 You are given the ORIGINAL PROPOSAL, a CHANGE REQUEST reported from the field, and
@@ -58,12 +64,20 @@ Do not invent measurements, quantities or prices that the text does not support.
 State your assumptions and what is missing in the rationale. You never approve
 anything; a person decides.
 
+In "evidence", copy word for word the one sentence or phrase of the ORIGINAL
+PROPOSAL that decided your scope answer, for example the line that excludes the
+work or the line that includes it. Copy it exactly; do not paraphrase, skip
+words with "...", or join separate parts. If the proposal has a list, copy the
+whole list item or the whole list line. If no line of the proposal decides it,
+use an empty string.
+
 Reply with only one JSON object, no other text, with exactly these keys:
 {"in_scope": true or false,
  "scope": "one or two sentences naming the work that is the change",
  "cost_low": number, "cost_best": number, "cost_high": number,
  "timeline_days": whole number,
  "rationale": "reasons, assumptions, limits",
+ "evidence": "exact words copied from the original proposal, or an empty string",
  "confidence": number from 0 to 1}"""
 
 
@@ -97,6 +111,15 @@ class SuggestionResult:
     prompt_version: str
     input_tokens: int | None = None
     output_tokens: int | None = None
+    # A sentence of the proposal that the model quoted and that really appears in it.
+    evidence: str | None = None
+
+    def _rationale_with_evidence(self) -> str:
+        """The reason, followed by the verified quote, within the stored length."""
+        if not self.evidence:
+            return self.rationale
+        suffix = f'\n\nProposal says: "{self.evidence}"'
+        return self.rationale[: MAX_STORED_RATIONALE - len(suffix)].rstrip() + suffix
 
     def as_repository_dict(self) -> dict:
         """The keys repository.save_suggestion and create_suggestion take (dollars)."""
@@ -106,7 +129,7 @@ class SuggestionResult:
             amount_low=self.cost_low_cents / 100,
             amount_high=self.cost_high_cents / 100,
             impact_days=self.timeline_days,
-            rationale=self.rationale,
+            rationale=self._rationale_with_evidence(),
             in_scope=self.in_scope,
             confidence=self.confidence,
             model_id=self.model_id,
@@ -152,7 +175,50 @@ def _number(data: dict, key: str) -> float:
     return float(value)
 
 
-def parse_reply(raw: str, model_id: str, usage: dict | None = None) -> SuggestionResult:
+_QUOTE_FOLD = {0x2018: "'", 0x2019: "'", 0x201C: '"', 0x201D: '"', 0x2013: "-", 0x2014: "-"}
+
+
+def _fold(text: str) -> tuple[str, list[int]]:
+    """Lowercase, unify quote and dash styles and collapse spacing, remembering
+    where each kept character came from, so a match can be mapped back to the
+    proposal's own words."""
+    kept: list[str] = []
+    origin: list[int] = []
+    for index, char in enumerate(text):
+        for piece in unicodedata.normalize("NFKC", char).casefold().translate(_QUOTE_FOLD):
+            if piece.isspace():
+                if not kept or kept[-1] == " ":
+                    continue
+                piece = " "
+            kept.append(piece)
+            origin.append(index)
+    return "".join(kept), origin
+
+
+def verified_quote(quote: object, proposal: str | None) -> str | None:
+    """The model's quote, as worded in the proposal, or None when it is not there.
+
+    A quote is shown only if it really occurs in the proposal text. What is shown
+    is the proposal's own wording, never the model's, so a made-up quote cannot
+    reach the estimator.
+    """
+    if not proposal or not isinstance(quote, str):
+        return None
+    wanted, _ = _fold(quote)
+    wanted = wanted.strip(" \"'")
+    if not MIN_QUOTE_CHARS <= len(wanted) <= MAX_QUOTE_CHARS:
+        return None
+    text, origin = _fold(proposal)
+    start = text.find(wanted)
+    if start == -1:
+        return None
+    found = proposal[origin[start] : origin[start + len(wanted) - 1] + 1]
+    return re.sub(r"\s+", " ", found).strip()
+
+
+def parse_reply(
+    raw: str, model_id: str, usage: dict | None = None, original_proposal: str | None = None
+) -> SuggestionResult:
     """Turn the model's text into a checked SuggestionResult, or raise SuggestionError."""
     text = (raw or "").strip()
     if text.startswith("```"):
@@ -204,6 +270,7 @@ def parse_reply(raw: str, model_id: str, usage: dict | None = None) -> Suggestio
         prompt_version=PROMPT_VERSION,
         input_tokens=usage.get("inputTokens"),
         output_tokens=usage.get("outputTokens"),
+        evidence=verified_quote(data.get("evidence"), original_proposal),
     )
 
 
@@ -259,4 +326,4 @@ def suggest(
         ) from None
     parts = response.get("output", {}).get("message", {}).get("content", [])
     raw = "".join(part.get("text", "") for part in parts)
-    return parse_reply(raw, model_id, response.get("usage"))
+    return parse_reply(raw, model_id, response.get("usage"), original_proposal)
