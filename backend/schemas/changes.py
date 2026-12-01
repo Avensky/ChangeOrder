@@ -67,19 +67,6 @@ class Suggestion(BaseModel):
     in_scope: bool
 
 
-class ReviewTerms(BaseModel):
-    # LEGACY: the float-money body /admin-approve still accepts. Prefer
-    # EstimatorReview below, which carries integer cents per AGENTS.md.
-    scope: (
-        Annotated[
-            str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)
-        ]
-        | None
-    ) = None
-    amount: float = Field(ge=0, le=100000000, allow_inf_nan=False, multiple_of=0.01)
-    impact_days: int = Field(ge=0, le=3650)
-
-
 # Three uppercase letters, matching B2's change_order_revision_currency_valid.
 Currency = Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")]
 
@@ -102,6 +89,15 @@ class EstimatorReview(BaseModel):
     proposed_cost_cents: int = Field(ge=0, le=10_000_000_000)
     requested_timeline_days: int = Field(ge=0, le=3650)
     currency: Currency = "USD"
+
+
+class PhotoLink(BaseModel):
+    # J9: a short-lived signed link from the private bucket, or the /uploads
+    # path (no expiry) when photos are kept in the local folder. Ask for fresh
+    # links at GET /changes/{id}/photos when one expires; never store them.
+    key: str
+    url: str
+    expires_at: datetime | None = None
 
 
 class WorkspaceChangeOut(ChangeOut):
@@ -127,6 +123,16 @@ class WorkspaceChangeOut(ChangeOut):
     authorized_by: str | None = None
 
 
+class ChangeWithPhotos(WorkspaceChangeOut):
+    """A change as the API returns it: the repository's fields plus photo links.
+
+    The links are added by the route (J9), not stored, so WorkspaceChangeOut
+    stays exactly what the workflow returns.
+    """
+
+    photos: list[PhotoLink] = []
+
+
 # J8: the GC link token is exchanged once for a short-lived session.
 class ApprovalExchange(BaseModel):
     # In the body, never the URL, so the token stays out of access logs.
@@ -137,7 +143,7 @@ class ApprovalSessionOut(BaseModel):
     # Send as "Authorization: Bearer <session>" to the /approval-session/proposal routes.
     session: str
     expires_at: datetime
-    change: WorkspaceChangeOut
+    change: ChangeWithPhotos
 
 
 class GcDecision(BaseModel):
