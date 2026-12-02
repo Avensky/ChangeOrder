@@ -9,6 +9,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { useWorkspace } from "./context";
 import { getProject, money, projects, type WorkspaceChange } from "./data";
+import { GcQueueSummary } from "./gc-queue-summary";
 import { AppShell, go, openChange } from "./shell";
 import {
   Button,
@@ -175,13 +176,7 @@ function OfficeDashboard({ changes }: DashboardProps) {
       <View className="mb-5 flex-row flex-wrap gap-3">
         <QueueCount label="Ready for review" count={intake.length} />
         <QueueCount label="High priority" count={urgent.length} />
-        <QueueCount
-          label="With the GC"
-          count={
-            changes.filter((change) => change.status === "awaiting_gc")
-              .length
-          }
-        />
+        <GcQueueSummary />
       </View>
       <View className="flex-col gap-5 xl:flex-row">
         <View className="min-w-0 flex-1">
@@ -309,6 +304,9 @@ function ManagerDashboard({ changes }: DashboardProps) {
   const urgent = changes.filter(change => change.severity === "high" && ["submitted", "in_review"].includes(change.status));
   return <>
     <PageHeading title="Work authorizations" description="Authorize urgent work before estimation. The GC still decides the cost." />
+    <View className="mb-5 flex-row">
+      <GcQueueSummary />
+    </View>
     <View className="gap-3">
       {urgent.map(change => <RequestRow key={change.id} change={change} onPress={() => openChange(change.id)} />)}
       {!urgent.length && <EmptyState title="No urgent work awaiting authorization" description="Open high-priority reports will appear here." />}

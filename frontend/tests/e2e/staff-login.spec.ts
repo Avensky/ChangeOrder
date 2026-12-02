@@ -11,6 +11,7 @@ for (const role of ['field', 'estimator', 'manager'] as Role[]) {
     await signIn(page);
     const heading = role === 'field' ? 'Field submissions' : role === 'estimator' ? 'Estimator review' : 'Work authorizations';
     await expect(page.getByText(heading, { exact: true }).filter({ visible: true }).first()).toBeVisible();
+    if (role === 'field') await expect(page.getByText('With the GC', { exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'Settings', exact: true }).filter({ visible: true }).first().click();
     await expect(page.getByText('Signed in as ' + role, { exact: true })).toBeVisible();
     expect(calls.me).toBe(1);
