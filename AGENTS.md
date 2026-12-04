@@ -1,6 +1,6 @@
 # Agent rules for ChangeOrder
 
-These rules apply to every coding agent on this repository (Claude Code, ChatGPT, or any other), and to the people running them. Read this file first, then your task in [tasks/week-2.md](tasks/week-2.md).
+These rules apply to every coding agent on this repository (Claude Code, ChatGPT, or any other), and to the people running them. Read this file first, then your task in [tasks/week-2.md](tasks/week-2.md). From Dec 1 to Dec 4, 2026 also read `tasks/demo-sprint.md` if it exists: it holds the two-day demo sprint and what must not change before the presentation.
 
 ChangeOrder helps field workers report a change to contracted work, lets the office price it, and gets the general contractor's approval from an emailed link. The full design is in [SPECIFICATIONS-v0.2.MD](SPECIFICATIONS-v0.2.MD). `frontend/AGENTS.md` adds Expo-specific rules for anything under `frontend/`.
 
@@ -22,14 +22,19 @@ Two rules protect shared files:
 ## Decisions in force
 
 - **Persistence is Supabase (PostgreSQL).** The schema is in `backend/db/models.py` and `backend/db/migrations/`. The repository layer in `backend/db/repository.py` exposes the same functions as `backend/services/store.py`, and the routes use it. The SQLite prototype in `services/store.py` stays as a fallback until the full workflow passes on Supabase. **Do not add features to `store.py`**; if a route needs new data behaviour, ask Bona so it lands in the schema and the repository first.
-- **Fast track and staff sign-in are in the current scope** (see `tasks/week-1.md`).
+- **Fast track and staff sign-in are in the current scope** (see `tasks/week-1.md`). The fast-track rule is not yet confirmed by Con; call it "proposed" and do not change it.
+- **The AI runs on Amazon Nova Pro for now (decided Nov 30).** Claude is not available on the project's AWS account, so `BEDROCK_MODEL_ID` is `us.amazon.nova-pro-v1:0` in a US region. Only a US inference profile (an id starting `us.`) is allowed; the worker in `backend/ai/suggest.py` refuses anything else. Do not switch models, accept new model terms or retry Claude or GPT unless Bona says they are available. Before switching back to Claude, `suggest.py` needs changes, because it sends settings current Claude models handle badly.
+- **AI prices are not reliable yet.** Its scope calls matched how real jobs were billed, but its price ranges mostly missed (see `docs/ai-poc-results.md`). Present them as a rough starting point the estimator replaces, and never describe the AI as accurate.
+- **Hosting is on hold** until after the meeting with Con (`docs/hosting.md`). Do not create hosting accounts or deploy.
+- **Photos:** J9 is merged. With `SUPABASE_SECRET_KEY` set, photos go to the private Supabase bucket `change-photos` (`docs/photo-storage.md`); without it they stay on local disk. The key is backend-only and stays off the demo PC until the photo screen (U9) ships.
+- **Until the Dec 4 presentation** the demo must keep working. Do not change the GC page, the approval routes or the database schema without Bona. J8's backend is merged, but the GC page still uses the old approval routes until U8 ships.
 - Only Bona (or an agent Bona started) runs migrations or touches the Supabase project.
 
 If your chat with your person says something that differs from this file, ask them to update this file in a PR rather than relying on the chat.
 
 ## Working on a task
 
-1. Read your task in `tasks/week-2.md`: owner, due date, dependencies, "done when", files you may edit.
+1. Read your task in `tasks/week-2.md` (and `tasks/demo-sprint.md` while it applies): owner, due date, dependencies, "done when", files you may edit.
 2. Create a branch from the latest `main` named `<task-id>-<short-slug>`, for example `b2-schema-v2`. One task per branch.
 3. Do only that task. Stay inside the files the brief allows.
 4. If the task depends on work that is not merged yet, code against the agreed contract (the repository function signatures or `docs/openapi.json`) with a fake or stub. Do not wait, and do not edit the other person's area to unblock yourself.
@@ -71,6 +76,9 @@ Run from the repository root unless noted.
 ## Guardrails
 
 - Never commit or print `.env` values, Supabase keys, email keys, or tokens. Keys live in each person's local `.env` and in the host's secret settings.
+- **Tad's data never enters this repository.** Not the files, excerpts, names or amounts, and not in PRs, issues, chat summaries, slides or any test sandbox. It stays in the private US bucket, and results are reported as counts, ratios and costs only. This repository is public. Anything about the NDA goes to Bona.
+- Test sandboxes and public tools get invented cases only.
+- Do not create cloud accounts, access keys or subscriptions, accept third-party terms, or spend money without Bona's explicit yes for that action.
 - Never delete or rewrite another person's branch.
 - Never run destructive database commands (drop, truncate, reset) against the shared Supabase project. Use migrations, reviewed in a PR.
 - Do not edit `SPECIFICATIONS.MD` (v0.1). The current spec is `SPECIFICATIONS-v0.2.MD`; change it only through Uriel.
