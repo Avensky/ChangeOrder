@@ -175,5 +175,71 @@ class SuggestionWorkerTests(unittest.TestCase):
         self.assertFalse({"photos", "photo_keys", "images"} & names)
 
 
+PROPOSAL = (
+    "Included: 6 water closets and one 50 gallon electric water heater.\n"
+    "Excluded: storm drainage, roof drains and overflow piping,\n"
+    "gas piping, trenching and backfill."
+)
+
+
+def with_quote(quote, proposal=PROPOSAL, **overrides):
+    return run(FakeClient(reply(evidence=quote, **overrides)), original_proposal=proposal)
+
+
+class QuotedEvidenceTests(unittest.TestCase):
+    def test_the_prompt_asks_for_an_exact_quote(self):
+        client = FakeClient()
+        run(client)
+        self.assertIn("evidence", client.calls[0]["system"][0]["text"])
+
+    def test_a_real_quote_is_kept_in_the_proposals_own_words(self):
+        result = with_quote("gas piping, trenching and backfill")
+        self.assertEqual(result.evidence, "gas piping, trenching and backfill")
+        self.assertTrue(
+            result.as_repository_dict()["rationale"].endswith('Proposal says: "gas piping, trenching and backfill"')
+        )
+
+    def test_spacing_case_and_quote_style_do_not_matter_but_the_shown_text_is_the_proposals(self):
+        result = with_quote("  “ONE 50  gallon   ELECTRIC water heater” ")
+        self.assertEqual(result.evidence, "one 50 gallon electric water heater")
+
+    def test_a_quote_that_spans_a_line_break_is_found(self):
+        result = with_quote("roof drains and overflow piping, gas piping")
+        self.assertEqual(result.evidence, "roof drains and overflow piping, gas piping")
+
+    def test_an_invented_quote_is_dropped_and_the_reason_is_unchanged(self):
+        result = with_quote("Plumbing for the loading dock is excluded from this bid")
+        self.assertIsNone(result.evidence)
+        self.assertNotIn("Proposal says", result.as_repository_dict()["rationale"])
+        self.assertEqual(result.as_repository_dict()["rationale"], result.rationale)
+
+    def test_a_paraphrase_is_not_a_quote(self):
+        self.assertIsNone(with_quote("storm drains are not part of the bid").evidence)
+
+    def test_missing_empty_short_and_odd_values_are_dropped(self):
+        for value in (None, "", "   ", "gas", 12, ["gas piping, trenching"], {"a": 1}, "x" * 500):
+            with self.subTest(value=value):
+                self.assertIsNone(with_quote(value).evidence)
+
+    def test_a_reply_without_the_key_still_works(self):
+        result = run(FakeClient(reply()))
+        self.assertIsNone(result.evidence)
+        self.assertEqual(result.cost_cents, 620_050)
+
+    def test_the_stored_reason_stays_within_its_length_limit(self):
+        result = with_quote("gas piping, trenching and backfill", rationale="Because. " * 400)
+        stored = result.as_repository_dict()["rationale"]
+        self.assertLessEqual(len(stored), 2000)
+        self.assertTrue(stored.endswith('Proposal says: "gas piping, trenching and backfill"'))
+
+    def test_a_quote_cannot_be_checked_without_a_proposal(self):
+        self.assertIsNone(worker.verified_quote("gas piping, trenching and backfill", None))
+        self.assertIsNone(worker.verified_quote("gas piping, trenching and backfill", ""))
+
+    def test_a_new_prompt_version_is_recorded(self):
+        self.assertEqual(with_quote(None).prompt_version, worker.PROMPT_VERSION)
+        self.assertNotEqual(worker.PROMPT_VERSION, "2026-11-23.1")
+
+
 if __name__ == "__main__":
     unittest.main()
