@@ -410,6 +410,12 @@ class ChangeSubmissionTests(unittest.TestCase):
         self.assertIn("2 extra day(s)", body)
         # Opening the link must not be presented as a decision.
         self.assertIn("does not approve anything", body)
+        # S1: the same message also carries the styled version, with the same link.
+        page = sent["payload"]["html"]
+        self.assertIn('href="http://', page)
+        self.assertIn("/approve?token=", page)
+        self.assertIn("USD 123.45", page)
+        self.assertIn("2 extra calendar days", page)
         self.assertEqual(sent["headers"].get("Authorization"), "Bearer test-key")
         # A named agent: the provider's CDN refuses urllib's default one.
         self.assertEqual(sent["headers"].get("User-agent"), "ChangeOrder/1.0")
@@ -481,6 +487,7 @@ class ChangeSubmissionTests(unittest.TestCase):
         self.assertNotIn("/approve?token=", body)
         self.assertIn("No approval is being", body)
         self.assertIn("cost is not known yet", body)
+        self.assertNotIn("html", sent["payload"])
 
     def test_email_is_not_attempted_without_a_recipient(self):
         from unittest.mock import patch
