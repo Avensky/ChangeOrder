@@ -4,3 +4,5 @@ sqlmodel>=0.0.24,<0.1
 boto3>=1.35,<2
 psycopg[binary]>=3.2,<4
 PyJWT[crypto]>=2.8,<3
+# opentelemetry-api 1.46.0 (Dec 4, 2026) breaks fastapi 0.156.1 on every request.
+opentelemetry-api>=1.44,<1.46
