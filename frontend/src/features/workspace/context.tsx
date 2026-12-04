@@ -53,6 +53,7 @@ type Workspace = {
   decide: (id: string, approved: boolean) => Promise<void>;
   reset: () => void;
   syncError: string;
+  lastRefreshedAt: number | null;
   refresh: () => Promise<void>;
 };
 const WorkspaceContext = createContext<Workspace | null>(null);
@@ -67,6 +68,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const setMode = () => {};
   const [changes, setChanges] = useState<WorkspaceChange[]>([]);
   const [syncError, setSyncError] = useState("");
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<number | null>(null);
   const modeRef = useRef(mode);
   useEffect(() => {
     modeRef.current = mode;
@@ -85,6 +87,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       severity: c.severity,
       status: ({ awaiting_client: "awaiting_gc", rejected: "declined" } as Record<string, ChangeStatus>)[c.status] ?? c.status,
       amount: c.proposed_cost_cents != null ? c.proposed_cost_cents / 100 : c.amount,
+      proposedCostCents: c.proposed_cost_cents,
+      currency: c.currency,
       approvedScope: c.approved_scope,
       impactDays: c.requested_timeline_days ?? c.impact_days,
       author: c.author || "Field",
@@ -111,6 +115,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           ...items.filter((c) => c.source === "demo"),
         ]);
         setSyncError("");
+        setLastRefreshedAt(Date.now());
       }
     } catch (cause) {
       if (modeRef.current === "connected" && sequence === syncSequence.current)
@@ -253,6 +258,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       return;
     }
     update(id, "awaiting_gc", "Estimate saved and sent to the GC", {
+      proposedCostCents: amount,
       amount: amount / 100, impactDays: days, approvedScope: scope, sentForApproval: true,
     });
   }
@@ -310,6 +316,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         decide,
         reset,
         syncError,
+        lastRefreshedAt,
         refresh,
       }}
     >

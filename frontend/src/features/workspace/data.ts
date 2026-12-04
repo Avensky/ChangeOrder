@@ -31,6 +31,8 @@ export type WorkspaceChange = {
   severity: Severity;
   status: ChangeStatus;
   amount: number;
+  proposedCostCents?: number | null;
+  currency?: string;
   approvedScope?: string | null;
   impactDays: number;
   author: string;
